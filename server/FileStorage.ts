@@ -42,6 +42,12 @@ interface DbData {
   alarmNotifications: AlarmNotification[];
   userPreferences: UserPreference[];
   gamification: Gamification | null;
+  folders: any[];
+  musicLibrary: any[];
+  booksLibrary: any[];
+  quranProgress: any[];
+  azkar: any[];
+  prayerTimes: any[];
   idCounter: number;
 }
 
@@ -59,6 +65,12 @@ export class FileStorage implements IStorage {
     alarmNotifications: [],
     userPreferences: [],
     gamification: null,
+    folders: [],
+    musicLibrary: [],
+    booksLibrary: [],
+    quranProgress: [],
+    azkar: [],
+    prayerTimes: [],
     idCounter: 0,
   };
 
@@ -417,5 +429,156 @@ export class FileStorage implements IStorage {
     Object.assign(this.data.gamification, state);
     this.save();
     return this.data.gamification;
+  }
+
+  // Folders
+  async getAllFolders(type?: string): Promise<any[]> {
+    if (type) {
+      return this.data.folders.filter((f: any) => f.type === type);
+    }
+    return this.data.folders;
+  }
+
+  async createFolder(folder: any): Promise<any> {
+    const newFolder = {
+      ...folder,
+      id: this.newId(),
+      userId: "default_user",
+      createdAt: new Date().toISOString(),
+    };
+    this.data.folders.push(newFolder);
+    this.save();
+    return newFolder;
+  }
+
+  async deleteFolder(id: string): Promise<void> {
+    this.data.folders = this.data.folders.filter((f: any) => f.id !== id);
+    this.save();
+  }
+
+  // Music Library
+  async getAllMusic(folderId?: string): Promise<any[]> {
+    if (folderId) {
+      return this.data.musicLibrary.filter((m: any) => m.folderId === folderId);
+    }
+    return this.data.musicLibrary;
+  }
+
+  async createMusic(music: any): Promise<any> {
+    const newMusic = {
+      ...music,
+      id: this.newId(),
+      userId: "default_user",
+      createdAt: new Date().toISOString(),
+    };
+    this.data.musicLibrary.push(newMusic);
+    this.save();
+    return newMusic;
+  }
+
+  async deleteMusic(id: string): Promise<void> {
+    this.data.musicLibrary = this.data.musicLibrary.filter((m: any) => m.id !== id);
+    this.save();
+  }
+
+  // Books Library
+  async getAllBooks(folderId?: string): Promise<any[]> {
+    if (folderId) {
+      return this.data.booksLibrary.filter((b: any) => b.folderId === folderId);
+    }
+    return this.data.booksLibrary;
+  }
+
+  async createBook(book: any): Promise<any> {
+    const newBook = {
+      ...book,
+      id: this.newId(),
+      userId: "default_user",
+      currentPage: 0,
+      createdAt: new Date().toISOString(),
+    };
+    this.data.booksLibrary.push(newBook);
+    this.save();
+    return newBook;
+  }
+
+  async deleteBook(id: string): Promise<void> {
+    this.data.booksLibrary = this.data.booksLibrary.filter((b: any) => b.id !== id);
+    this.save();
+  }
+
+  // Quran Progress
+  async getAllQuranProgress(): Promise<any[]> {
+    return this.data.quranProgress;
+  }
+
+  async createQuranProgress(progress: any): Promise<any> {
+    const newProgress = {
+      ...progress,
+      id: this.newId(),
+      userId: "default_user",
+      status: progress.status || "pending",
+      createdAt: new Date().toISOString(),
+    };
+    this.data.quranProgress.push(newProgress);
+    this.save();
+    return newProgress;
+  }
+
+  async updateQuranProgress(id: string, progress: any): Promise<any> {
+    const existing = this.data.quranProgress.find((p: any) => p.id === id);
+    if (existing) {
+      Object.assign(existing, progress);
+      this.save();
+      return existing;
+    }
+    return undefined;
+  }
+
+  // Azkar
+  async getAllAzkar(): Promise<any[]> {
+    return this.data.azkar;
+  }
+
+  async createAzkar(azkar: any): Promise<any> {
+    const newAzkar = {
+      ...azkar,
+      id: this.newId(),
+      userId: "default_user",
+      completed: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.data.azkar.push(newAzkar);
+    this.save();
+    return newAzkar;
+  }
+
+  async updateAzkar(id: string, azkar: any): Promise<any> {
+    const existing = this.data.azkar.find((a: any) => a.id === id);
+    if (existing) {
+      Object.assign(existing, azkar);
+      this.save();
+      return existing;
+    }
+    return undefined;
+  }
+
+  // Prayer Times
+  async getPrayerTimes(date: string): Promise<any | undefined> {
+    return this.data.prayerTimes.find((pt: any) =>
+      new Date(pt.date).toDateString() === new Date(date).toDateString()
+    );
+  }
+
+  async savePrayerTimes(times: any): Promise<any> {
+    const newTimes = {
+      ...times,
+      id: this.newId(),
+      userId: "default_user",
+      createdAt: new Date().toISOString(),
+    };
+    this.data.prayerTimes.push(newTimes);
+    this.save();
+    return newTimes;
   }
 }

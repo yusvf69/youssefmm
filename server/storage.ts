@@ -113,6 +113,31 @@ export interface IStorage {
   updateGamificationState(
     state: Partial<Gamification>,
   ): Promise<Gamification | undefined>;
+
+  // Folders
+  getAllFolders(type?: string): Promise<any[]>;
+  createFolder(folder: any): Promise<any>;
+  deleteFolder(id: string): Promise<void>;
+
+  // Music Library
+  getAllMusic(folderId?: string): Promise<any[]>;
+  createMusic(music: any): Promise<any>;
+  deleteMusic(id: string): Promise<void>;
+
+  // Books Library
+  getAllBooks(folderId?: string): Promise<any[]>;
+  createBook(book: any): Promise<any>;
+  deleteBook(id: string): Promise<void>;
+
+  // Quran & Azkar
+  getAllQuranProgress(): Promise<any[]>;
+  createQuranProgress(progress: any): Promise<any>;
+  updateQuranProgress(id: string, progress: any): Promise<any>;
+  getAllAzkar(): Promise<any[]>;
+  createAzkar(azkar: any): Promise<any>;
+  updateAzkar(id: string, azkar: any): Promise<any>;
+  getPrayerTimes(date: string): Promise<any | undefined>;
+  savePrayerTimes(times: any): Promise<any>;
 }
 
 class PostgresStorage implements IStorage {
