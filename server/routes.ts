@@ -742,6 +742,15 @@ ${context}`;
     }
   });
 
+  app.patch("/api/quran/progress/:id", async (req, res) => {
+    try {
+      const progress = await storage.updateQuranProgress(req.params.id, req.body);
+      res.json(progress);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get("/api/azkar", async (req, res) => {
     try {
       const azkar = await storage.getAllAzkar();
@@ -761,6 +770,15 @@ ${context}`;
   });
 
   app.put("/api/azkar/:id", async (req, res) => {
+    try {
+      const azkar = await storage.updateAzkar(req.params.id, req.body);
+      res.json(azkar);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/azkar/:id", async (req, res) => {
     try {
       const azkar = await storage.updateAzkar(req.params.id, req.body);
       res.json(azkar);

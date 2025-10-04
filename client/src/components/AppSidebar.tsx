@@ -10,13 +10,13 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Home, CheckSquare, FileText, Wallet, Camera, BarChart3, MessageSquare, Settings, Trophy, Sparkles } from "lucide-react";
+import { Home, CheckSquare, FileText, Wallet, Camera, BarChart3, MessageSquare, Settings, Trophy, Sparkles, Music2, BookOpen, BookOpenCheck } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-provider";
 import { TranslationKey } from "@/lib/translations";
 import { motion } from "framer-motion";
 
-const getMainItems = (t: (key: TranslationKey) => string) => [
+const getMainItems = (t: (key: TranslationKey) => string, language: string) => [
   {
     title: t("home"),
     url: "/",
@@ -43,6 +43,21 @@ const getMainItems = (t: (key: TranslationKey) => string) => [
     icon: Camera,
   },
   {
+    title: language === 'ar' ? 'مكتبة الموسيقى' : 'Music Library',
+    url: "/music",
+    icon: Music2,
+  },
+  {
+    title: language === 'ar' ? 'مكتبة الكتب' : 'Books Library',
+    url: "/books",
+    icon: BookOpen,
+  },
+  {
+    title: language === 'ar' ? 'القرآن والأذكار' : 'Quran & Azkar',
+    url: "/quran",
+    icon: BookOpenCheck,
+  },
+  {
     title: t("reports"),
     url: "/reports",
     icon: BarChart3,
@@ -66,7 +81,7 @@ export function AppSidebar() {
   const [location] = useLocation();
   const { t, language } = useLanguage();
 
-  const mainItems = getMainItems(t);
+  const mainItems = getMainItems(t, language);
   const bottomItems = getBottomItems(t);
 
   return (

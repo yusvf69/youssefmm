@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme-provider";
 import { LanguageProvider, useLanguage } from "@/lib/language-provider";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { NotificationService } from "@/lib/notification-service";
@@ -19,6 +20,9 @@ import Journal from "@/pages/Journal";
 import Reports from "@/pages/Reports";
 import Chat from "@/pages/Chat";
 import Settings from "@/pages/Settings";
+import MusicLibrary from "@/pages/MusicLibrary";
+import BooksLibrary from "@/pages/BooksLibrary";
+import QuranAzkar from "@/pages/QuranAzkar";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -31,6 +35,9 @@ function Router() {
       <Route path="/journal" component={Journal} />
       <Route path="/reports" component={Reports} />
       <Route path="/chat" component={Chat} />
+      <Route path="/music" component={MusicLibrary} />
+      <Route path="/books" component={BooksLibrary} />
+      <Route path="/quran" component={QuranAzkar} />
       <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>
@@ -55,24 +62,32 @@ function AppContent() {
   return (
     <SidebarProvider style={style as React.CSSProperties}>
       <div className="flex h-screen w-full">
-        <AppSidebar />
+        <div className="hidden md:block">
+          <AppSidebar />
+        </div>
         <div className="flex flex-col flex-1 overflow-hidden">
           <header className="flex items-center justify-between p-4 border-b bg-background sticky top-0 z-40">
-            <SidebarTrigger data-testid="button-sidebar-toggle" />
+            <div className="hidden md:block">
+              <SidebarTrigger data-testid="button-sidebar-toggle" />
+            </div>
+            <div className="md:hidden">
+              <h1 className="text-lg font-bold">{t('appName') || 'إدارتي'}</h1>
+            </div>
             <div className="flex items-center gap-2">
               <LanguageToggle />
               <ThemeToggle />
             </div>
           </header>
-          <main className="flex-1 overflow-auto p-6">
+          <main className="flex-1 overflow-auto p-4 md:p-6 pb-24 md:pb-6">
             <Router />
           </main>
-          <footer className="border-t bg-background p-4">
+          <footer className="hidden md:block border-t bg-background p-4">
             <p className="text-sm text-center text-muted-foreground">
               {t('madeBy')}
             </p>
           </footer>
         </div>
+        <MobileBottomNav />
       </div>
     </SidebarProvider>
   );
