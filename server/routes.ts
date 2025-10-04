@@ -592,6 +592,193 @@ ${context}`;
     }
   });
 
+  // ===== FOLDERS =====
+  app.get("/api/folders", async (req, res) => {
+    try {
+      const type = req.query.type as string | undefined;
+      const folders = await storage.getAllFolders(type);
+      res.json(folders);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/folders", async (req, res) => {
+    try {
+      const folder = await storage.createFolder(req.body);
+      res.json(folder);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/folders/:id", async (req, res) => {
+    try {
+      await storage.deleteFolder(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== MUSIC LIBRARY =====
+  app.get("/api/music", async (req, res) => {
+    try {
+      const folderId = req.query.folderId as string | undefined;
+      const music = await storage.getAllMusic(folderId);
+      res.json(music);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/music/upload", upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const fileUrl = `/uploads/${req.file.filename}`;
+      const music = await storage.createMusic({
+        title: req.body.title || req.file.originalname,
+        artist: req.body.artist,
+        album: req.body.album,
+        duration: req.body.duration ? parseInt(req.body.duration) : null,
+        fileUrl,
+        fileName: req.file.originalname,
+        fileSize: req.file.size,
+        folderId: req.body.folderId,
+        source: "upload",
+      });
+
+      res.json(music);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/music/:id", async (req, res) => {
+    try {
+      await storage.deleteMusic(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== BOOKS LIBRARY =====
+  app.get("/api/books", async (req, res) => {
+    try {
+      const folderId = req.query.folderId as string | undefined;
+      const books = await storage.getAllBooks(folderId);
+      res.json(books);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/books/upload", upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const fileUrl = `/uploads/${req.file.filename}`;
+      const fileType = req.file.mimetype.includes("pdf") ? "pdf" : 
+                       req.file.originalname.endsWith(".epub") ? "epub" : "other";
+
+      const book = await storage.createBook({
+        title: req.body.title || req.file.originalname,
+        author: req.body.author,
+        description: req.body.description,
+        fileUrl,
+        fileName: req.file.originalname,
+        fileSize: req.file.size,
+        fileType,
+        folderId: req.body.folderId,
+        source: "upload",
+      });
+
+      res.json(book);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/books/:id", async (req, res) => {
+    try {
+      await storage.deleteBook(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== QURAN & AZKAR =====
+  app.get("/api/quran/progress", async (req, res) => {
+    try {
+      const progress = await storage.getAllQuranProgress();
+      res.json(progress);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/quran/progress", async (req, res) => {
+    try {
+      const progress = await storage.createQuranProgress(req.body);
+      res.json(progress);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/quran/progress/:id", async (req, res) => {
+    try {
+      const progress = await storage.updateQuranProgress(req.params.id, req.body);
+      res.json(progress);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/azkar", async (req, res) => {
+    try {
+      const azkar = await storage.getAllAzkar();
+      res.json(azkar);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/azkar", async (req, res) => {
+    try {
+      const azkar = await storage.createAzkar(req.body);
+      res.json(azkar);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/azkar/:id", async (req, res) => {
+    try {
+      const azkar = await storage.updateAzkar(req.params.id, req.body);
+      res.json(azkar);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/prayer-times", async (req, res) => {
+    try {
+      const date = req.query.date as string || new Date().toISOString();
+      const times = await storage.getPrayerTimes(date);
+      res.json(times);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
