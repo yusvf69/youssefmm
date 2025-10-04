@@ -14,10 +14,19 @@ The app includes:
 
 # Recent Changes
 
+**2025-10-04**: Major feature expansion in progress
+- Switched from PostgreSQL to FileStorage (.local/data.json) for data persistence
+- Added new schema tables for: Music Library, Books Library, Folders, Quran Progress, Azkar, Prayer Times
+- Starting implementation of:
+  1. Music library with upload, organize in folders, online search & download
+  2. Books library with upload, organize in folders, online search & download
+  3. Mobile-first bottom navigation redesign (5 icons + More menu)
+  4. Quran & Azkar section with prayer times and smart memorization scheduling
+- All new features will use Framer Motion for modern animations
+
 **2025-10-03**: Imported from GitHub and configured for Replit environment
 - Set up development workflow to run on port 5000 with webview output
 - Configured deployment settings for autoscale deployment target
-- Application currently running with in-memory storage (MemStorage)
 - Vite dev server configured with `allowedHosts: true` for Replit proxy support
 - All dependencies installed and working correctly
 

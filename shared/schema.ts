@@ -123,6 +123,102 @@ export const userPreferences = pgTable("user_preferences", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Folders for organizing content (music, books, etc.)
+export const folders = pgTable("folders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().default("default_user"),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // enum: 'music', 'books'
+  parentId: varchar("parent_id"), // self-reference for nested folders
+  color: text("color"),
+  icon: text("icon"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Music Library
+export const musicLibrary = pgTable("music_library", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().default("default_user"),
+  title: text("title").notNull(),
+  artist: text("artist"),
+  album: text("album"),
+  duration: integer("duration"), // in seconds
+  fileUrl: text("file_url").notNull(),
+  fileName: text("file_name").notNull(),
+  fileSize: integer("file_size").notNull(),
+  coverArt: text("cover_art"),
+  folderId: varchar("folder_id"), // references folders(id)
+  source: text("source").notNull().default("upload"), // enum: 'upload', 'download'
+  metadata: text("metadata"), // JSON string for additional data
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Books Library
+export const booksLibrary = pgTable("books_library", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().default("default_user"),
+  title: text("title").notNull(),
+  author: text("author"),
+  description: text("description"),
+  fileUrl: text("file_url").notNull(),
+  fileName: text("file_name").notNull(),
+  fileSize: integer("file_size").notNull(),
+  fileType: text("file_type").notNull(), // enum: 'pdf', 'epub', 'mobi', etc.
+  coverImage: text("cover_image"),
+  folderId: varchar("folder_id"), // references folders(id)
+  pages: integer("pages"),
+  currentPage: integer("current_page").notNull().default(0),
+  source: text("source").notNull().default("upload"), // enum: 'upload', 'download'
+  metadata: text("metadata"), // JSON string
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Quran Memorization Progress
+export const quranProgress = pgTable("quran_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().default("default_user"),
+  surahNumber: integer("surah_number").notNull(),
+  ayahFrom: integer("ayah_from").notNull(),
+  ayahTo: integer("ayah_to").notNull(),
+  targetDate: timestamp("target_date"),
+  status: text("status").notNull().default("pending"), // enum: 'pending', 'in_progress', 'memorized', 'reviewing'
+  reviewSchedule: text("review_schedule"), // JSON string for spaced repetition
+  lastReviewed: timestamp("last_reviewed"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Azkar (Daily Remembrances)
+export const azkar = pgTable("azkar", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().default("default_user"),
+  title: text("title").notNull(),
+  arabicText: text("arabic_text").notNull(),
+  transliteration: text("transliteration"),
+  translation: text("translation"),
+  category: text("category").notNull(), // enum: 'morning', 'evening', 'after_prayer', 'custom'
+  repetitions: integer("repetitions").notNull().default(1),
+  completed: boolean("completed").notNull().default(false),
+  lastCompleted: timestamp("last_completed"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Prayer Times
+export const prayerTimes = pgTable("prayer_times", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().default("default_user"),
+  date: timestamp("date").notNull(),
+  fajr: text("fajr").notNull(),
+  dhuhr: text("dhuhr").notNull(),
+  asr: text("asr").notNull(),
+  maghrib: text("maghrib").notNull(),
+  isha: text("isha").notNull(),
+  location: text("location"),
+  latitude: text("latitude"),
+  longitude: text("longitude"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -181,6 +277,36 @@ export const insertAlarmNotificationSchema = createInsertSchema(alarmNotificatio
   createdAt: true,
 });
 
+export const insertFolderSchema = createInsertSchema(folders).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertMusicLibrarySchema = createInsertSchema(musicLibrary).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBooksLibrarySchema = createInsertSchema(booksLibrary).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertQuranProgressSchema = createInsertSchema(quranProgress).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAzkarSchema = createInsertSchema(azkar).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPrayerTimesSchema = createInsertSchema(prayerTimes).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
@@ -206,3 +332,15 @@ export type AlarmNotification = typeof alarmNotifications.$inferSelect;
 export type InsertAlarmNotification = z.infer<typeof insertAlarmNotificationSchema>;
 export type UserPreference = typeof userPreferences.$inferSelect;
 export type InsertUserPreference = z.infer<typeof insertUserPreferenceSchema>;
+export type Folder = typeof folders.$inferSelect;
+export type InsertFolder = z.infer<typeof insertFolderSchema>;
+export type MusicLibrary = typeof musicLibrary.$inferSelect;
+export type InsertMusicLibrary = z.infer<typeof insertMusicLibrarySchema>;
+export type BooksLibrary = typeof booksLibrary.$inferSelect;
+export type InsertBooksLibrary = z.infer<typeof insertBooksLibrarySchema>;
+export type QuranProgress = typeof quranProgress.$inferSelect;
+export type InsertQuranProgress = z.infer<typeof insertQuranProgressSchema>;
+export type Azkar = typeof azkar.$inferSelect;
+export type InsertAzkar = z.infer<typeof insertAzkarSchema>;
+export type PrayerTimes = typeof prayerTimes.$inferSelect;
+export type InsertPrayerTimes = z.infer<typeof insertPrayerTimesSchema>;

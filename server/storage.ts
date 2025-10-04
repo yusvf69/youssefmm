@@ -420,12 +420,8 @@ class PostgresStorage implements IStorage {
 
 let storage: IStorage;
 
-if (process.env.DATABASE_URL) {
-  console.log("Using Postgres database for storage.");
-  storage = new PostgresStorage(process.env.DATABASE_URL);
-} else {
-  console.log("DATABASE_URL not set, using local file for storage.");
-  storage = new FileStorage();
-}
+// Always use FileStorage for now (no database required)
+console.log("Using local file for storage.");
+storage = new FileStorage();
 
 export { storage };
