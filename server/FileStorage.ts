@@ -21,6 +21,7 @@ import {
   type InsertChatAttachment,
   type AlarmNotification,
   type InsertAlarmNotification,
+  type Gamification,
 } from "@shared/schema";
 import { IStorage } from "./storage";
 import fs from "fs";
@@ -40,6 +41,7 @@ interface DbData {
   chatAttachments: ChatAttachment[];
   alarmNotifications: AlarmNotification[];
   userPreferences: UserPreference[];
+  gamification: Gamification | null;
   idCounter: number;
 }
 
@@ -56,6 +58,7 @@ export class FileStorage implements IStorage {
     chatAttachments: [],
     alarmNotifications: [],
     userPreferences: [],
+    gamification: null,
     idCounter: 0,
   };
 
@@ -367,7 +370,7 @@ export class FileStorage implements IStorage {
   async getActiveAlarms(): Promise<AlarmNotification[]> {
     return [...this.data.alarmNotifications].sort(
       (a, b) =>
-        new Date(b.alarmTime).getTime() - new Date(a.alarmTime).getTime(),
+        new Date(b.scheduledTime).getTime() - new Date(a.scheduledTime).getTime(),
     );
   }
 
@@ -396,26 +399,23 @@ export class FileStorage implements IStorage {
   }
 
   async getGamificationState(): Promise<Gamification | undefined> {
-    return this.data.gamification?.[0];
+    return this.data.gamification || undefined;
   }
 
   async updateGamificationState(
     state: Partial<Gamification>,
   ): Promise<Gamification | undefined> {
     if (!this.data.gamification) {
-      this.data.gamification = [];
-    }
-    if (this.data.gamification.length === 0) {
-      this.data.gamification.push({
+      this.data.gamification = {
         id: this.newId(),
         totalPoints: 0,
         level: 1,
         badges: [],
         pointsConfig: "",
-      });
+      };
     }
-    Object.assign(this.data.gamification[0], state);
+    Object.assign(this.data.gamification, state);
     this.save();
-    return this.data.gamification[0];
+    return this.data.gamification;
   }
 }

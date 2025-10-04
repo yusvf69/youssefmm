@@ -21,6 +21,7 @@ import {
   type InsertChatAttachment,
   type AlarmNotification,
   type InsertAlarmNotification,
+  type Gamification,
   users,
   tasks,
   notes,
@@ -32,6 +33,7 @@ import {
   chatAttachments,
   alarmNotifications,
   userPreferences,
+  gamification,
 } from "@shared/schema";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -367,7 +369,7 @@ class PostgresStorage implements IStorage {
     return await this.db
       .select()
       .from(alarmNotifications)
-      .orderBy(desc(alarmNotifications.alarmTime));
+      .orderBy(desc(alarmNotifications.scheduledTime));
   }
 
   async getAlarmById(id: string): Promise<AlarmNotification | undefined> {

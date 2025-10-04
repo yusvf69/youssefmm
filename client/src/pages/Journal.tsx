@@ -5,6 +5,7 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { MoodSelector } from "@/components/MoodSelector";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Calendar, Camera, Heart } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "@/lib/language-provider";
